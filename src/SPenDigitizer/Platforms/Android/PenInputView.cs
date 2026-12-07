@@ -4,6 +4,9 @@ using Android.Views;
 using SPenDigitizer.Hid;
 using SPenDigitizer.Services;
 using AView = Android.Views.View;
+using Paint = Android.Graphics.Paint;
+using Color = Android.Graphics.Color;
+using Canvas = Android.Graphics.Canvas;
 
 namespace SPenDigitizer.Droid;
 
