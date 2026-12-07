@@ -116,7 +116,7 @@ dotnet run --project tools/penwin -- 15
 
 1. Draw by hand with the S Pen in a Windows Ink app (for example Paint, Krita, or Photoshop with Windows Ink) and check pressure and the barrel button.
 2. Check latency and report rate (currently at most 250 Hz, with moves coalesced).
-3. Active-area / aspect-ratio mapping to the monitor (16:9 monitor vs 18.5:9 phone), and monitor selection.
+3. Active-area (like ShareX capture selector) / aspect-ratio mapping to the monitor (16:9 monitor vs 18.5:9 phone), and monitor selection.
 4. Optional X/Y tilt. The Note 9 kernel exposes ABS_TILT_X/Y (-63..63), so check whether `AXIS_TILT` comes through.
 5. Turn off Air Command for hover-button use, and look at keeping the app alive while the screen is dimmed.
 
