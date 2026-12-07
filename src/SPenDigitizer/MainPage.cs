@@ -27,12 +27,14 @@ public class MainPage : ContentPage
             if (_hosts.SelectedItem is HostDevice h) _hid.Connect(h.Address);
         });
         var disconnect = Btn("Disconnect", () => _hid.Disconnect());
+        var spenSettings = Btn("S Pen settings", () => DeviceSettings.OpenSPenSettings());
+        var btSettings = Btn("BT settings", () => DeviceSettings.OpenBluetoothSettings());
 
         var bar = new HorizontalStackLayout
         {
             Spacing = 6,
             Padding = new Thickness(6, 2),
-            Children = { start, discoverable, _hosts, refresh, connect, disconnect, _status },
+            Children = { start, discoverable, _hosts, refresh, connect, disconnect, spenSettings, btSettings, _status },
         };
 
         var surface = new PenSurface { BackgroundColor = Color.FromArgb("#111418") };

@@ -77,7 +77,10 @@ CI builds the APK on every push. Download it from the workflow run's artifacts.
    (right click by default in Windows).
 
 Tips:
-- **Stop the S Pen side button opening Samsung menus.** On the phone go to *Settings → Advanced features → S Pen*:
+- **Stop the S Pen side button opening Samsung menus.** On the phone go to *Settings → Advanced features → S Pen*.
+  The app's **S Pen settings** button opens that page directly, as does
+  `adb shell am start -n com.samsung.android.service.aircommand/.settings.SPenSettingActivity`.
+  Samsung doesn't let other apps open the Air command or Air actions sub-pages directly, so tap through from there:
   - *Air command*: turn off "Open Air command with Pen button" (pressing the button while hovering). You can also turn off the floating Air command icon.
   - *Air actions*: turn off "Hold down Pen button to" (by default it opens the camera).
   - Or check and set them over adb. These are Samsung system settings, verified on a Note 9 with One UI 2 and Android 10:
