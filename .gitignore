@@ -5,3 +5,4 @@ out/
 .vscode/
 *.user
 *.keystore
+!src/SPenDigitizer/spen-debug.keystore

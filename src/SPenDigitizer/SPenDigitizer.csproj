@@ -21,6 +21,14 @@
 
     <!-- Produce a sideloadable APK (Release defaults to .aab). -->
     <AndroidPackageFormat>apk</AndroidPackageFormat>
+
+    <!-- Fixed, intentionally public TEST signing key so every build (CI or local) can be
+         installed over the previous one with adb install -r. Not for store releases. -->
+    <AndroidKeyStore>true</AndroidKeyStore>
+    <AndroidSigningKeyStore>$(MSBuildThisFileDirectory)spen-debug.keystore</AndroidSigningKeyStore>
+    <AndroidSigningKeyAlias>spendebug</AndroidSigningKeyAlias>
+    <AndroidSigningStorePass>android</AndroidSigningStorePass>
+    <AndroidSigningKeyPass>android</AndroidSigningKeyPass>
   </PropertyGroup>
 
   <ItemGroup>

@@ -11,8 +11,10 @@ To Windows it looks like any other pen, so pressure arrives through Windows Ink.
 descriptor matches the [Android stylus HID reference](https://source.android.com/docs/core/interaction/accessories/stylus),
 so Android and Linux hosts should work too.
 
-> Status: **untested scaffold**. The code is written but has not yet been built or run on hardware.
-> See [Hand-off / next steps](#hand-off--next-steps).
+> Status: **working end to end on a Galaxy Note 9 (SM-N960F, Android 10) to Windows 11** (2026-12-07).
+> The phone registers as a HID device, Windows enumerates a "HID-compliant pen" (integrated pen), and
+> phone strokes arrive as `PT_PEN` `WM_POINTER` events with pressure (Windows scales 0..4095 to 0..1024).
+> Not yet tried: a real hand-drawn S Pen session, drawing apps, Android/Linux hosts. See [Findings](#findings).
 
 ## Layout
 
@@ -80,23 +82,43 @@ Tips:
 - With several monitors, Windows maps the pen to one screen. Pick which in *Control Panel → Tablet PC Settings → Setup → Pen input*.
 - Apps that only use WinTab (older GIMP, some Krita configs) need their Windows Ink / pointer input option switched on.
 
-## Hand-off / next steps
+## Findings
 
-Nothing here has been compiled or run yet. In order:
+- **Samsung firmware allows it.** `registerApp` succeeds on N960FXXSAFWB3 (Android 10), with no root.
+- **Pair after the app is registered.** An older phone-to-PC pairing hides the HID service. Unpair, then pair again
+  with the app running. The app reconnects to the last host on start (`OnAppStatusChanged` gives the plugged device).
+- **Windows maps it as an integrated pen** to the primary display (`GetPointerDevices`: type 1). Use Tablet PC Settings
+  to pick a different monitor.
+- **Pen input does not move `GetCursorPos`.** Check with `tools/penwin` (pointer messages) or `tools/rawpen` (raw HID reports) instead.
+- **Android host:** a uhid device using this descriptor on the Note 9 (kernel 4.9) is classed as an *indirect* stylus
+  (pointer mode, sources 0x6103), not a direct touchscreen pen. That is fine for a tablet-style device, but it differs
+  from Windows.
+- On Android 10, `adb shell input stylus ...` injects tool type *Unknown*, and the view accepts it for testing.
+- The APK is signed with a fixed, **public test key** (`src/SPenDigitizer/spen-debug.keystore`, password `android`),
+  so CI and local builds install over each other. Do not use it for a store release.
 
-1. **Build.** Get `dotnet build -f net10.0-android` green. Fix any Xamarin.Android binding name/signature mismatches,
-   most likely in `AndroidPenHidService.cs`: `BluetoothHidDevice.Callback` overrides, `RegisterApp` and `ReplyReport` argument types,
-   and `ProfileType` 19.
-2. **Run `dotnet test`.** These tests check the descriptor structure.
-3. **On the phone:** confirm `registerApp` succeeds. Some Samsung firmware ships with the HID Device profile disabled. If `GetProfileProxy`
-   returns false or `OnAppStatusChanged(registered:false)` fires, note the phone's Android version and One UI build. Check logcat tag `SPenDigitizer`.
-4. **Pair with Windows 11.** The device should appear under *Device Manager → Human Interface Devices* as a "HID-compliant pen".
-   Test pressure in Paint, Krita (Windows Ink mode) or <https://patrickhlauke.github.io/getting-touch-to-work-on-the-web/tests/pointer-events/pointer-pressure.html>.
-5. If Windows enumerates the device but ignores the pen: try `integratedPen: false`. Then try adding X/Y Tilt (0x3D/0x3E) or a
-   Scan Time usage. Compare against Microsoft's sample pen descriptor.
-6. Nice-to-haves: an "active area" selector (map a sub-rectangle or match the monitor aspect ratio), a relative mouse mode
-   for the finger, a second top-level collection for keyboard shortcuts (undo/brush size) on screen buttons, and
-   optional USB/Wi-Fi transport.
+## Testing without touching the hardware
+
+```powershell
+# phone (adb): inject a stylus stroke (pressure 1.0) through the app
+adb shell input stylus swipe 600 700 2400 900 800
+# phone (adb): virtual HID stylus on the phone itself, with a pressure ramp (Android host test)
+adb push tools/virtual-stylus.json /data/local/tmp/ ; adb shell hid /data/local/tmp/virtual-stylus.json
+# Windows: Bluetooth radio, pair, unpair, status (WinRT, no UI). Phone confirm can be tapped via adb/uiautomator.
+dotnet run --project tools/btpair -- radio on
+dotnet run --project tools/btpair -- pair BC:A5:8B:30:F6:33
+# Windows: log raw HID pen reports / WM_POINTER pen messages for N seconds
+dotnet run --project tools/rawpen -- 15
+dotnet run --project tools/penwin -- 15
+```
+
+## Next steps
+
+1. Draw by hand with the S Pen in a Windows Ink app (for example Paint, Krita, or Photoshop with Windows Ink) and check pressure and the barrel button.
+2. Check latency and report rate (currently at most 250 Hz, with moves coalesced).
+3. Active-area / aspect-ratio mapping to the monitor (16:9 monitor vs 18.5:9 phone), and monitor selection.
+4. Optional X/Y tilt. The Note 9 kernel exposes ABS_TILT_X/Y (-63..63), so check whether `AXIS_TILT` comes through.
+5. Turn off Air Command for hover-button use, and look at keeping the app alive while the screen is dimmed.
 
 ## License
 
