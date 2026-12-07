@@ -77,8 +77,16 @@ CI builds the APK on every push. Download it from the workflow run's artifacts.
    (right click by default in Windows).
 
 Tips:
-- Turn off **Air Command** / Air actions on the phone (Settings → Advanced features → S Pen) so the side button doesn't
-  open Samsung's menu while hovering.
+- **Stop the S Pen side button opening Samsung menus.** On the phone go to *Settings → Advanced features → S Pen*:
+  - *Air command*: turn off "Open Air command with Pen button" (pressing the button while hovering). You can also turn off the floating Air command icon.
+  - *Air actions*: turn off "Hold down Pen button to" (by default it opens the camera).
+  - Or check and set them over adb. These are Samsung system settings, verified on a Note 9 with One UI 2 and Android 10:
+    ```sh
+    adb shell settings list system | grep -E "air_cmd|air_button|spen_air_action"
+    adb shell settings put system open_air_cmd_using_spen_btn 0   # button-while-hovering opens Air command
+    adb shell settings put system spen_air_action 0               # Air actions (hold button, gestures)
+    adb shell settings put system air_button_onoff 0              # floating Air command icon (optional)
+    ```
 - With several monitors, Windows maps the pen to one screen. Pick which in *Control Panel → Tablet PC Settings → Setup → Pen input*.
 - Apps that only use WinTab (older GIMP, some Krita configs) need their Windows Ink / pointer input option switched on.
 
@@ -118,7 +126,7 @@ dotnet run --project tools/penwin -- 15
 2. Check latency and report rate (currently at most 250 Hz, with moves coalesced).
 3. Active-area (like ShareX capture selector) / aspect-ratio mapping to the monitor (16:9 monitor vs 18.5:9 phone), and monitor selection.
 4. Optional X/Y tilt. The Note 9 kernel exposes ABS_TILT_X/Y (-63..63), so check whether `AXIS_TILT` comes through.
-5. Turn off Air Command for hover-button use, and look at keeping the app alive while the screen is dimmed.
+5. Look at keeping the app alive while the screen is dimmed.
 
 ## License
 
