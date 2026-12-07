@@ -63,7 +63,15 @@ public class MainPage : ContentPage
 
     static Button Btn(string text, Action onClick)
     {
-        var b = new Button { Text = text, FontSize = 12, Padding = new Thickness(8, 2), HeightRequest = 36 };
+        var b = new Button
+        {
+            Text = text,
+            TextColor = Colors.Black,
+            BackgroundColor = Color.FromArgb("#90CAF9"),
+            FontSize = 12,
+            Padding = new Thickness(8, 2),
+            HeightRequest = 36,
+        };
         b.Clicked += (_, _) => onClick();
         return b;
     }
