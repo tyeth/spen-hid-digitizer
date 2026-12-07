@@ -24,6 +24,7 @@ public class PenInputView : AView
 
     float _px = -1, _py = -1, _pressure;
     bool _tip, _inRange;
+    long _events;
 
     public PenInputView(Context context, IPenHidService hid) : base(context)
     {
@@ -83,7 +84,8 @@ public class PenInputView : AView
         for (int i = 0; i < e.PointerCount; i++)
         {
             var t = e.GetToolType(i);
-            if (t == MotionEventToolType.Stylus || t == MotionEventToolType.Eraser)
+            // Unknown: injected events (adb "input stylus" on Android <= 10). Fingers report Finger.
+            if (t == MotionEventToolType.Stylus || t == MotionEventToolType.Eraser || t == MotionEventToolType.Unknown)
                 return i;
         }
         return -1;
@@ -111,6 +113,8 @@ public class PenInputView : AView
             Invert: inRange && eraserTool,
             InRange: inRange);
 
+        if (++_events % 50 == 1)
+            Android.Util.Log.Debug("SPenDigitizer", $"input #{_events} {e.ActionMasked} tool={e.GetToolType(i)} src={e.Source} {state}");
         _hid.Submit(state);
 
         _px = x; _py = y; _pressure = pressure; _tip = tip; _inRange = inRange;

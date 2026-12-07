@@ -37,6 +37,7 @@ public sealed class AndroidPenHidService : Java.Lang.Object, IPenHidService, IBl
     TaskCompletionSource<bool>? _startTcs;
     byte[] _lastPayload = PenReportDescriptor.Pack(PenState.OutOfRange);
     string _status = "Not started";
+    long _reports, _failed, _dropped;
 
     public AndroidPenHidService()
     {
@@ -228,9 +229,19 @@ public sealed class AndroidPenHidService : Java.Lang.Object, IPenHidService, IBl
             var payload = PenReportDescriptor.Pack(s);
             _lastPayload = payload;
             var hid = _hid; var host = _host;
-            if (hid is not null && host is not null)
+            if (hid is null || host is null)
             {
-                try { hid.SendReport(host, PenReportDescriptor.ReportId, payload); }
+                if (++_dropped % 200 == 1) Android.Util.Log.Debug("SPenDigitizer", $"dropping report: hid={hid is not null} host={host is not null}");
+            }
+            else
+            {
+                try
+                {
+                    bool sent = hid.SendReport(host, PenReportDescriptor.ReportId, payload);
+                    _reports++;
+                    if (!sent) { _failed++; Android.Util.Log.Warn("SPenDigitizer", $"sendReport returned false ({_failed}/{_reports})"); }
+                    else if (_reports % 100 == 1) Android.Util.Log.Debug("SPenDigitizer", $"report #{_reports} {Convert.ToHexString(payload)}");
+                }
                 catch (Exception ex) { Android.Util.Log.Warn("SPenDigitizer", ex.Message); }
             }
             lastSend = DateTime.UtcNow;
