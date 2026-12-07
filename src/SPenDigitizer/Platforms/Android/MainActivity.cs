@@ -58,6 +58,7 @@ public class MainActivity : MauiAppCompatActivity
         if (Window is null) return;
         WindowCompat.SetDecorFitsSystemWindows(Window, false);
         var controller = WindowCompat.GetInsetsController(Window, Window.DecorView);
+        if (controller is null) return;
         controller.Hide(WindowInsetsCompat.Type.SystemBars());
         controller.SystemBarsBehavior = WindowInsetsControllerCompat.BehaviorShowTransientBarsBySwipe;
     }
